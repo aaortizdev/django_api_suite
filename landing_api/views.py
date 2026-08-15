@@ -9,23 +9,33 @@ from datetime import datetime
 
 class LandingAPI(APIView):
     name = 'Landing API'
-    collection_name = 'landing'
+    collection_name = 'contactos'
 
     def get(self, request):
-        #referencia a la colección
+
+        # Referencia a la colección
         ref = db.reference(f'{self.collection_name}')
-        data = ref.get() #get obtiene todos los elementos de la colección
-        #Devuelve un arreglo JSON
+
+        # get: Obtiene todos los elementos de la colección
+        data = ref.get() 
+
+        # Devuelve un arreglo JSON
         return Response(data, status=status.HTTP_200_OK)
 
     def post(self, request):
         data=request.data
+
+        # Referencia a la colección 
         ref = db.reference(f'{self.collection_name}')
+
         current_time = datetime.now()
         current_format= current_time.strftime("%d/%m/%Y, %I:%M:%S %p").lower().replace('am', 'a. m.').replace('pm', 'p. m.')
         data.update({'timestamp':current_format})
-        #push
+
+        # push: Guarda el objeto en la colección 
         new_resource = ref.push(data)
+
+        # Devuelve el id del objeto guardado
         return Response({"id":new_resource.key}, status=status.HTTP_201_CREATED)
 
 

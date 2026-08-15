@@ -35,4 +35,51 @@ class DemoRestApi(APIView):
         data['is_active'] = True
         data_list.append(data)
 
-        return Response({'message':'Dato guardado correctamente','data':data}, status=status.HTTP_201_CREATED) 
+        return Response({'message':'Dato guardado correctamente','data':data}, status=status.HTTP_201_CREATED)
+
+class DemoRestApiItem(APIView):
+   name = "Demo REST API Item"
+
+   def put(self, request, item_id):
+      item = next((item for item in data_list if item['id'] == item_id), None)
+
+      if not item:
+         return Response({'error': 'Elemento no encontrado.'}, status = status.HTTP_404_NOT_FOUND)
+
+      data = request.data
+      if 'name' not in data or 'email' not in data: 
+         return Response({'error': 'Faltan los campos requeridos para reemplazar (name, email).'}, status = status.HTTP_400_BAD_REQUEST)
+
+      #Reemplamos los datos
+      item['name'] = data['name']
+      item['email'] = data['email']
+      item['is_active'] = data.get('is_active', item.get('is_active', True))
+
+      return Response({'mensaje': 'Elemento reemplazado por completo exitosamente', 'data': item}, status=status.HTTP_200_OK)
+
+   def patch(self, request, item_id):
+      item = next((item for item in data_list if item['id'] == item_id), None)
+
+      if not item:
+         return Response({'error': 'Elemento no encontrado.'}, status = status.HTTP_404_NOT_FOUND)
+      data = request.data
+
+      if 'name' in data:
+         item['name'] = data['name']
+      if 'email' in data:
+         item['email'] = data['email']
+      if 'is_active' in data:
+         item['is_active'] = data['is_active']
+
+      return Response({'mensaje': 'Elemento actualizado con éxito', 'data': item}, status=status.HTTP_200_OK)
+
+   def delete(self, request, item_id):
+      item = next((item for item in data_list if item['id'] == item_id), None)
+
+      if not item:
+         return Response({'error': 'Elemento no encontrado.'}, status = status.HTTP_404_NOT_FOUND)
+
+      data = request.data
+      item['is_active'] = False
+
+      return Response({'mensaje': 'Elemento eliminado lógicamente con éxito'}, status=status.HTTP_200_OK) 
